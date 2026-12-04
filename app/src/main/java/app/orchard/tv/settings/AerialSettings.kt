@@ -131,7 +131,7 @@ object AerialSettings {
     var previewApps by mutableIntStateOf(0)
 
     /** In one-row mode, the top of the second row peeking under the first; off hides it until you go down. */
-    var peekNextRow by mutableStateOf(true); private set
+    var peekNextRow by mutableStateOf(false); private set
 
     /** Interface sounds (system/Sounds), as tvOS plays them on every press. */
     var uiSounds by mutableStateOf(UiSounds.Tv); private set
@@ -151,7 +151,7 @@ object AerialSettings {
     var homePlate by mutableStateOf(true); private set
 
     /** The clock, with the date and weather, in the top right instead of the top left. */
-    var clockRight by mutableStateOf(false); private set
+    var clockRight by mutableStateOf(true); private set
 
     /** The date and weather over a big clock above the top row, instead of one small line in the corner. */
     var largeClock by mutableStateOf(false); private set
@@ -250,9 +250,9 @@ object AerialSettings {
         pinSet = pinHash != null
         pinArrows = prefs.getBoolean("pin_arrows", false)
         oneRowHome = prefs.getBoolean("one_row_home", true)
-        peekNextRow = prefs.getBoolean("peek_next_row", true)
+        peekNextRow = prefs.getBoolean("peek_next_row", false)
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
-        clockRight = prefs.getBoolean("clock_right", false)
+        clockRight = prefs.getBoolean("clock_right", true)
         largeClock = prefs.getBoolean("large_clock", false)
         clockHours = ClockHours.of(prefs.getString("clock_hours", null))
         homeLocked = prefs.getBoolean("home_locked", false)
