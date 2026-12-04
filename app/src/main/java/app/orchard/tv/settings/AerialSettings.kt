@@ -160,7 +160,7 @@ object AerialSettings {
      * How often "My Photos, in turn" moves to the next photo, in minutes; a day (1440) unless the
      * owner chose shorter, for a home that wants Home to be a slideshow (issue #1314).
      */
-    var photoMinutes by mutableIntStateOf(DAY_MINUTES); private set
+    var photoMinutes by mutableIntStateOf(1); private set
 
     /** 24- or 12-hour time, or as the TV is set (issues #1324 #1044). */
     var clockHours by mutableStateOf(ClockHours.System); private set
@@ -256,7 +256,7 @@ object AerialSettings {
         largeClock = prefs.getBoolean("large_clock", false)
         clockHours = ClockHours.of(prefs.getString("clock_hours", null))
         homeLocked = prefs.getBoolean("home_locked", false)
-        photoMinutes = prefs.getInt("photo_minutes", DAY_MINUTES).takeIf { it in PHOTO_MINUTES } ?: DAY_MINUTES
+        photoMinutes = prefs.getInt("photo_minutes", 1).takeIf { it in PHOTO_MINUTES } ?: 1
         homePlate = prefs.getBoolean("home_plate", true)
         chosenAllNames = prefs.getBoolean("show_all_names", false)
         wallpaperAlwaysMoves = prefs.getBoolean("wallpaper_always_moves", false)
