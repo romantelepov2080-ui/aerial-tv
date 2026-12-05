@@ -315,7 +315,8 @@ fun HomeScreen(
     var lastFocusedIndex by remember { mutableStateOf(0) }
     val focusedIndex = apps.indexOfFirst { it.key == focusedKey }
     val columns = AerialSettings.homeColumns
-    val focusedRow = if (pillFocused || focusedIndex < 0) 0 else focusedIndex / columns
+    val horizontalHome = AerialSettings.oneRowHome
+    val focusedRow = if (horizontalHome || pillFocused || focusedIndex < 0) 0 else focusedIndex / columns
     // Kids mode's lock covers Home: nothing under it takes focus.
     val kidsLock = if (Restricted.active) Restricted.lock else null
     val gridEnabled = overlay == Overlay.None && kidsLock == null
@@ -506,6 +507,14 @@ fun HomeScreen(
                     return@onPreviewKeyEvent true
                 }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (horizontalHome && gridEnabled && !pillFocused && focusedIndex >= 0) {
+                    when (e.nativeKeyEvent.keyCode) {
+                        NativeKeyEvent.KEYCODE_DPAD_LEFT -> { focusApp(focusedIndex - 1); return@onPreviewKeyEvent true }
+                        NativeKeyEvent.KEYCODE_DPAD_RIGHT -> { focusApp(focusedIndex + 1); return@onPreviewKeyEvent true }
+                        NativeKeyEvent.KEYCODE_DPAD_UP -> { pillRequester.requestFocus(); return@onPreviewKeyEvent true }
+                        NativeKeyEvent.KEYCODE_DPAD_DOWN -> return@onPreviewKeyEvent true
+                    }
+                }
                 when (e.nativeKeyEvent.keyCode) {
                     NativeKeyEvent.KEYCODE_MENU -> {
                         if (kidsLock != null) return@onPreviewKeyEvent true
@@ -548,7 +557,7 @@ fun HomeScreen(
                 }
             },
     ) {
-        val rows = (apps.size + columns - 1) / columns
+        val rows = if (horizontalHome) 1 else (apps.size + columns - 1) / columns
         // With a single row of apps the two-row layout would leave the bottom of the screen empty.
         val oneRow = AerialSettings.oneRowHome || rows <= 1
         // In two rows the second is on screen already: down to it stays on the shelf, under the
@@ -565,6 +574,8 @@ fun HomeScreen(
             GridMetrics(maxWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow)
         }
         val collapsePx = with(density) { metrics.collapse.toPx() }
+        val horizontalTarget = with(density) { (metrics.pitchX * (focusedIndex - columns + 1).coerceAtLeast(0)).toPx() }
+        val horizontalOffset by animateFloatAsState(if (horizontalHome) horizontalTarget else 0f, if (reduced) snap() else spring(dampingRatio = 1f, stiffness = 280f), label = "horizontal-home")
 
         // Into the grid as from one row: the first row whole at the top. Two rows go in a row
         // further down, from the second shelf row to the third, so they scroll a row less; scrolled
@@ -796,13 +807,14 @@ fun HomeScreen(
                 // The rows below the shelf stay out of sight until Home scrolls to them: in one row
                 // unless set to peek; in two rows always, as the second row already shows there are more.
                 val hiddenFrom = when {
+                    horizontalHome -> Int.MAX_VALUE
                     !oneRow -> columns * 2
                     !peek -> columns
                     else -> Int.MAX_VALUE
                 }
                 apps.forEachIndexed { index, app ->
                     key(app.key) {
-                        val (x, y) = metrics.slot(index, onTop = !inGrid)
+                        val (x, y) = if (horizontalHome) (metrics.margin + metrics.pitchX * index) to metrics.topRowY else metrics.slot(index, onTop = !inGrid)
                         val slotPx = with(density) { IntOffset(x.roundToPx(), y.roundToPx()) }
                         val slot = animateIntOffsetAsState(
                             slotPx,
@@ -854,7 +866,7 @@ fun HomeScreen(
                             modifier = Modifier
                                 .diagLayer("tiles")
                                 // Lifted on the shelf with the plate; the clock above stays put.
-                                .offset { slot.value - IntOffset(0, lift.roundToInt()) }
+                                .offset { slot.value - IntOffset(horizontalOffset.roundToInt(), lift.roundToInt()) }
                                 // Into the screensaver, the apps go left to right, sinking a little.
                                 // Opacity lives in the tile's own layers: another layer around it dropped
                                 // the focus zoom and rounded clip on Android 9 (issue #725).
@@ -866,11 +878,11 @@ fun HomeScreen(
                                         compositingStrategy = CompositingStrategy.ModulateAlpha
                                     } else Modifier,
                                 ),
-                            rowEnd = index % columns == columns - 1 || index == apps.lastIndex,
+                            rowEnd = (!horizontalHome && index % columns == columns - 1) || index == apps.lastIndex,
                             // On the glass plate only with every name shown (an earlier build showed
                             // the focused one alone there, but it sat oddly on the glass).
-                            showName = plate == null || index >= columns * metrics.shelfRows || plateNames,
-                            nameOnPlate = plate != null && index < columns * metrics.shelfRows,
+                            showName = plate == null || (!horizontalHome && index >= columns * metrics.shelfRows) || plateNames,
+                            nameOnPlate = plate != null && (horizontalHome || index < columns * metrics.shelfRows),
                         )
                     }
                 }
@@ -919,7 +931,7 @@ fun HomeScreen(
                     .focusProperties {
                         val key = focusedKey
                         val rowEnd = minOf(apps.size, columns) - 1
-                        if (key != null && apps.indexOfFirst { it.key == key } in 0..rowEnd) {
+                        if (key != null && apps.indexOfFirst { it.key == key } in 0..(if (horizontalHome) apps.lastIndex else rowEnd)) {
                             down = requester(key); left = requester(key); right = requester(key)
                         } else if (rowEnd >= 0) {
                             left = requester(apps[rowEnd].key); right = requester(apps[0].key)
