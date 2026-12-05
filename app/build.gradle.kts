@@ -20,10 +20,10 @@ android {
         minSdk = 21
         targetSdk = 34
         versionCode = 174
-        versionName = "2.22"
+        versionName = "2.24"
         // `./gradlew -Pdiag ...`: a build for one reporter's TV whose logcat shows no app lines;
         // see system/DiagLog.kt.
-        val diag = project.hasProperty("diag")
+        val diag = project.hasProperty("diag") || gradle.startParameter.taskNames.any { it.contains("Debug", ignoreCase = true) }
         buildConfigField("boolean", "DIAG", diag.toString())
         if (diag) versionNameSuffix = "-diag"
     }
