@@ -131,8 +131,8 @@ fun Rect.asFocusedTile(): Rect {
 
 /** Half a sine wave, so a back-and-forth eases through each turn. */
 private val SineEasing = Easing { t -> (1f - cos(PI * t).toFloat()) / 2f }
-private val Corner = 12.dp
-private const val RIM_AT_REST = 0.07f
+private val Corner = 16.dp
+private const val RIM_AT_REST = 0.12f
 
 // High-contrast focus frame: a white ring this far outside the tile, as tvOS draws it.
 private val RingGap = 5.dp
@@ -476,7 +476,7 @@ fun AppTile(
                         val glintX = size.width * (0.3f + leanY.value / 7f * 0.25f)
                         val glint = RadialGradient(
                             glintX, -size.height * 0.25f, size.width * 0.75f,
-                            Color.White.copy(alpha = 0.28f * lift).toArgb(), Color.Transparent.toArgb(), Shader.TileMode.CLAMP,
+                            Color.White.copy(alpha = 0.36f * lift).toArgb(), Color.Transparent.toArgb(), Shader.TileMode.CLAMP,
                         )
                         drawRect(ShaderBrush(ComposeShader(glint, shape, PorterDuff.Mode.DST_IN)), blendMode = BlendMode.Screen)
                     }
