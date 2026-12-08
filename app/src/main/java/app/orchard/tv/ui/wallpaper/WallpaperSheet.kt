@@ -287,11 +287,6 @@ fun WallpaperSheet(
                         listOf(ClockHours.System to R.string.st_clock_hours_system, ClockHours.H24 to R.string.st_clock_hours_24, ClockHours.H12 to R.string.st_clock_hours_12),
                         AerialSettings.clockHours, AerialSettings::chooseClockHours,
                     )
-                    Choices(
-                        R.string.wp_weather, null, note,
-                        listOf(true to R.string.st_on, false to R.string.st_off),
-                        AerialSettings.showWeather, AerialSettings::chooseShowWeather,
-                    )
                 }
                 Spacer(Modifier.height(10.dp))
                 Group { note ->
@@ -402,11 +397,6 @@ fun WallpaperSheet(
                     )
                 }
 
-                Spacer(Modifier.height(22.dp))
-                SectionTitle(R.string.wp_weather)
-                Group(stringResource(if (Weather.chosen) R.string.wp_weather_chosen else R.string.wp_weather_guessed)) { note ->
-                    SettingRow(R.string.wp_weather_city, null, note, first = true) { WeatherValue() }
-                }
 
                 // One row says what it is; a title over it would only repeat it.
                 Spacer(Modifier.height(10.dp))
