@@ -216,7 +216,7 @@ fun glassEdge(w: Int, h: Int, radius: Float, rim: Float, bottomCorners: Boolean 
         canvas.drawPath(
             smoothRectPath(Rect(0f, 0f, w.toFloat(), bottom), radius).asAndroidPath(),
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                shader = LinearGradient(0f, 0f, 0f, bottom, intArrayOf(white(0.10f), 0), floatArrayOf(0f, 0.5f), Shader.TileMode.CLAMP)
+                shader = LinearGradient(0f, 0f, 0f, bottom, intArrayOf(white(0.16f), 0), floatArrayOf(0f, 0.5f), Shader.TileMode.CLAMP)
             },
         )
         canvas.drawPath(
@@ -226,7 +226,7 @@ fun glassEdge(w: Int, h: Int, radius: Float, rim: Float, bottomCorners: Boolean 
                 strokeWidth = rim
                 shader = LinearGradient(
                     0f, 0f, w.toFloat(), bottom,
-                    intArrayOf(white(0.55f), white(0.10f), white(0.06f), white(0.30f)),
+                    intArrayOf(white(0.72f), white(0.15f), white(0.09f), white(0.44f)),
                     floatArrayOf(0f, 0.35f, 0.7f, 1f),
                     Shader.TileMode.CLAMP,
                 )
@@ -245,7 +245,7 @@ private fun liteGlass(frost: ImageBitmap): Color = synchronized(liteColors) {
             val c = small.getPixel(x, y)
             r += android.graphics.Color.red(c); g += android.graphics.Color.green(c); b += android.graphics.Color.blue(c)
         }
-        fun dim(sum: Float) = ((sum / 144f) * 0.48f + 14f).coerceIn(0f, 255f) / 255f
+        fun dim(sum: Float) = ((sum / 144f) * 0.56f + 14f).coerceIn(0f, 255f) / 255f
         Color(dim(r), dim(g), dim(b))
     }
 }
@@ -286,8 +286,8 @@ private val filmSheen: ImageBitmap by lazy {
 }
 
 private val PanelTint = ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
-    0.48f, 0f, 0f, 0f, 14f,
-    0f, 0.48f, 0f, 0f, 14f,
-    0f, 0f, 0.48f, 0f, 14f,
+    0.56f, 0f, 0f, 0f, 14f,
+    0f, 0.56f, 0f, 0f, 14f,
+    0f, 0f, 0.56f, 0f, 14f,
     0f, 0f, 0f, 1f, 0f,
 )))
